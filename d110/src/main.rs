@@ -54,37 +54,43 @@ impl StepInterval for FixedEquivalentMillisInterval {
 const NUM_D110_PARTS: usize = 6;
 
 
-
-fn send(d110_midi_out: &mut MidiOut, number: u8) {
-    println!("sending timbre {}", number);
-    d110_midi_out.send_sys_ex(&init_timbre(number).to_send());
-
-    let tone: &mut D110SysEx = &mut set_up_tone(number);
-    println!("intitialising part {}", number);
-    d110_midi_out.send_sys_ex(&tone.to_send());
-    println!("D110 init sent");
-
-    let count: u32 = 1;
-    let interval = FixedEquivalentMillisInterval::new(1000 * count);
-    let mut updater = PairedUpdater::new(&interval);
-
-    let prefixes = ["A_1", "B_3", "C_2", "D_4"];
-    for p in prefixes {
-        updater.update(tone, &PARTIAL_SPEC, Some(&*format!("tone{}_partial{}", number - 1, p)));
-    }
-
-    updater.sweep_alternator();
-    d110_midi_out.send_sys_ex(&tone.to_send());
-
-    let note: u8 = 69;
-    let channel = number - 1;
-    let on = MidiMessage::note_on(channel, note, 100);
-    d110_midi_out.send(&on);
-    thread::sleep(Duration::from_millis(6000));
-    let off = MidiMessage::note_off(channel, note);
-    d110_midi_out.send(&off);
+struct PartSender {
+    number: u8
 }
 
+impl PartSender {
+    fn init(&self, d110_midi_out: &mut MidiOut) {
+        println!("sending timbre {}", self.number);
+        d110_midi_out.send_sys_ex(&init_timbre(self.number).to_send());
+
+        let tone: &mut D110SysEx = &mut set_up_tone(self.number);
+        println!("intitialising part {}", self.number);
+        d110_midi_out.send_sys_ex(&tone.to_send());
+        println!("D110 init sent");
+
+        let count: u32 = 1;
+        let interval = FixedEquivalentMillisInterval::new(1000 * count);
+        let mut updater = PairedUpdater::new(&interval);
+
+        let prefixes = ["A_1", "B_3", "C_2", "D_4"];
+        for p in prefixes {
+            updater.update(tone, &PARTIAL_SPEC, Some(&*format!("tone{}_partial{}", self.number - 1, p)));
+        }
+
+        updater.sweep_alternator();
+        d110_midi_out.send_sys_ex(&tone.to_send());
+    }
+
+
+    fn send(&self, d110_midi_out: &mut MidiOut,note: u8) {
+        let channel = self.number - 1;
+        let on = MidiMessage::note_on(channel, note, 100);
+        d110_midi_out.send(&on);
+        thread::sleep(Duration::from_millis(6000));
+        let off = MidiMessage::note_off(channel, note);
+        d110_midi_out.send(&off);
+    }
+}
 
 
 fn main() {
@@ -95,7 +101,9 @@ fn main() {
     let d110_init = init_d110();
     d110_midi_out.send_sys_ex(&d110_init.to_send());
     
-    send(&mut d110_midi_out, 3);
+    let sender1 = PartSender { number: 1 };
+    sender1.init(&mut d110_midi_out);
+    sender1.send(&mut d110_midi_out, 69);
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
 
