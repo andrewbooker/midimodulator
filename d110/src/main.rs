@@ -105,11 +105,15 @@ fn main() {
     let sender2 = PartSender { number: 2 };
     let sender3 = PartSender { number: 3 };
     sender1.init(&mut d110_midi_out);
-    sender1.send(&mut d110_midi_out, 69);
     sender2.init(&mut d110_midi_out);
-    sender2.send(&mut d110_midi_out, 71);
     sender3.init(&mut d110_midi_out);
+
+    sender1.send(&mut d110_midi_out, 69);
+    sender2.send(&mut d110_midi_out, 71);
     sender3.send(&mut d110_midi_out, 72);
+    sender1.send(&mut d110_midi_out, 74);
+    sender2.send(&mut d110_midi_out, 76);
+    sender3.send(&mut d110_midi_out, 77);
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
 
