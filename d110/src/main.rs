@@ -108,17 +108,15 @@ fn main() {
     let sender5 = PartSender { number: 5 };
     let sender6 = PartSender { number: 6 };
     let senders = [&sender1, &sender2, &sender3, &sender4, &sender5, &sender6];
+    let notes = [69, 71, 72, 74, 76, 79];
 
     for s in senders {
         s.init(&mut d110_midi_out);
     }
 
-    sender1.send(&mut d110_midi_out, 69);
-    sender2.send(&mut d110_midi_out, 71);
-    sender3.send(&mut d110_midi_out, 72);
-    sender4.send(&mut d110_midi_out, 74);
-    sender5.send(&mut d110_midi_out, 76);
-    sender6.send(&mut d110_midi_out, 77);
+    for i in 0..NUM_D110_PARTS {
+        senders[i].send(&mut d110_midi_out, notes[i]);
+    }
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
 
