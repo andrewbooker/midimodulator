@@ -195,7 +195,7 @@ pub const PARTIAL_SPEC: [Updater; 58] = [
     Updater::Sweep("env_filter_breakPoint", 43, 57), // decay level
     Updater::Sweep("env_filter_attack2Level", 10, 90),
     Updater::Sweep("env_filter_sustainLevel", 45, 55),
-    Updater::PairedInverseSweep(),  // vol
+    Updater::Const(100),  // vol
     Updater::Const(50), // amplEnvVelocityMod
     Updater::Const(0),  // amplEnvLowerBiasPoint
     Updater::Const(12),  // amplEnvLowerBiasLevel
