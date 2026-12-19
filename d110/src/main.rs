@@ -82,14 +82,20 @@ impl PartSender {
     }
 
 
-    fn send(&self, d110_midi_out: &mut MidiOut,note: u8) {
+    fn send(&self, d110_midi_out: &mut MidiOut, note: u8, durMillis: u64) {
+        println!("Sending {} to {} for {}ms", note, self.number, durMillis);
         let channel = self.number - 1;
         let on = MidiMessage::note_on(channel, note, 100);
         d110_midi_out.send(&on);
-        thread::sleep(Duration::from_millis(6000));
+        thread::sleep(Duration::from_millis(durMillis));
         let off = MidiMessage::note_off(channel, note);
         d110_midi_out.send(&off);
     }
+}
+
+
+fn random_between(min: u64, max: u64) -> u64 {
+    min + (0.5 + ((max - min) as f32 * rand::random::<f32>())) as u64
 }
 
 
@@ -115,7 +121,7 @@ fn main() {
     }
 
     for i in 0..NUM_D110_PARTS {
-        senders[i].send(&mut d110_midi_out, notes[i]);
+        senders[i].send(&mut d110_midi_out, notes[i], random_between(500, 4000));
     }
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
