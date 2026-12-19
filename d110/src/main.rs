@@ -86,7 +86,7 @@ impl PartSender {
         let channel = self.number - 1;
         let on = MidiMessage::note_on(channel, note, 100);
         d110_midi_out.send(&on);
-        thread::sleep(Duration::from_millis(6000));
+        thread::sleep(Duration::from_millis(2000));
         let off = MidiMessage::note_off(channel, note);
         d110_midi_out.send(&off);
     }
@@ -102,8 +102,14 @@ fn main() {
     d110_midi_out.send_sys_ex(&d110_init.to_send());
     
     let sender1 = PartSender { number: 1 };
+    let sender2 = PartSender { number: 2 };
+    let sender3 = PartSender { number: 3 };
     sender1.init(&mut d110_midi_out);
     sender1.send(&mut d110_midi_out, 69);
+    sender2.init(&mut d110_midi_out);
+    sender2.send(&mut d110_midi_out, 71);
+    sender3.init(&mut d110_midi_out);
+    sender3.send(&mut d110_midi_out, 72);
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
 
