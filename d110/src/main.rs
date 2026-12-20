@@ -61,6 +61,10 @@ struct PartSender {
 }
 
 impl PartSender {
+    fn new(number: u8) -> PartSender {
+        PartSender { number: number }
+    }
+
     fn init(&self, d110_midi_out: &mut MidiOut) {
         println!("sending timbre {}", self.number);
         d110_midi_out.send_sys_ex(&init_timbre(self.number).to_send());
@@ -102,12 +106,12 @@ fn main() {
     d110_midi_out.lock().unwrap().send_sys_ex(&d110_init.to_send());
 
     let senders: [Rc<PartSender>; NUM_D110_PARTS] = [
-        Rc::new(PartSender { number: 1 }),
-        Rc::new(PartSender { number: 2 }),
-        Rc::new(PartSender { number: 3 }),
-        Rc::new(PartSender { number: 4 }),
-        Rc::new(PartSender { number: 5 }),
-        Rc::new(PartSender { number: 6 })
+        Rc::new(PartSender::new(1)),
+        Rc::new(PartSender::new(2)),
+        Rc::new(PartSender::new(3)),
+        Rc::new(PartSender::new(4)),
+        Rc::new(PartSender::new(5)),
+        Rc::new(PartSender::new(6))
     ];
 
     for s in &senders {
