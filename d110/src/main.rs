@@ -57,25 +57,25 @@ const NUM_D110_PARTS: usize = 6;
 
 
 struct PartSender {
-    number: u8
+    number: u8,
+    pub interval: FixedEquivalentMillisInterval
 }
 
 impl PartSender {
     fn new(number: u8) -> PartSender {
-        PartSender { number: number }
+        PartSender {
+            number: number,
+            interval: FixedEquivalentMillisInterval::new(1000)
+        }
     }
 
     fn init(&self, d110_midi_out: &mut MidiOut) {
         println!("sending timbre {}", self.number);
         d110_midi_out.send_sys_ex(&init_timbre(self.number).to_send());
+    }
 
+    fn modulate(&self, d110_midi_out: &mut MidiOut, updater: &mut PairedUpdater) {
         let tone: &mut D110SysEx = &mut set_up_tone(self.number);
-        println!("intitialising part {}", self.number);
-        d110_midi_out.send_sys_ex(&tone.to_send());
-
-        let count: u32 = 1;
-        let interval = FixedEquivalentMillisInterval::new(1000 * count);
-        let mut updater = PairedUpdater::new(&interval);
 
         let prefixes = ["A_1", "B_3", "C_2", "D_4"];
         for p in prefixes {
@@ -114,8 +114,19 @@ fn main() {
         Rc::new(PartSender::new(6))
     ];
 
-    for s in &senders {
+    let mut updaters: [PairedUpdater; NUM_D110_PARTS] = [
+        PairedUpdater::new(&senders[0].interval),
+        PairedUpdater::new(&senders[1].interval),
+        PairedUpdater::new(&senders[2].interval),
+        PairedUpdater::new(&senders[3].interval),
+        PairedUpdater::new(&senders[4].interval),
+        PairedUpdater::new(&senders[5].interval)
+    ];
+
+    for i in 0..NUM_D110_PARTS {
+        let s = &senders[i];
         s.init(&mut d110_midi_out.lock().unwrap());
+        s.modulate(&mut d110_midi_out.lock().unwrap(), &mut updaters[i]);
     }
 
     let (cmd_note_on_tx, cmd_note_on_rx) = mpsc::channel();
