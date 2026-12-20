@@ -101,7 +101,7 @@ fn main() {
     let d110_init = init_d110();
     d110_midi_out.lock().unwrap().send_sys_ex(&d110_init.to_send());
 
-    let senders: [Rc<PartSender>; NUM_D110_PARTS ] = [
+    let senders: [Rc<PartSender>; NUM_D110_PARTS] = [
         Rc::new(PartSender { number: 1 }),
         Rc::new(PartSender { number: 2 }),
         Rc::new(PartSender { number: 3 }),
@@ -116,55 +116,45 @@ fn main() {
 
     let (cmd_note_on_tx, cmd_note_on_rx) = mpsc::channel();
     let (cmd_note_off_tx, cmd_note_off_rx) = mpsc::channel();
-    
-    let port = 9916;
-    let host = format!("0.0.0.0:{port}");
-    let listener = TcpListener::bind(host).unwrap();
-    println!("tcp listener started on port {}", port);
-    
-    for stream in listener.incoming() {
-        let mut stream = stream.unwrap();
-        let buf_reader = BufReader::new(&mut stream);
-        let http_request: Vec<_> = buf_reader
-            .lines()
-            .map(|result| result.unwrap())
-            .take_while(|line| !line.is_empty())
-            .collect();
 
-        let re = Regex::new(r"^([A-Z]+) /[\?]?([a-z]+)=?([0-9]*)").unwrap();
-        for (_, [_, _, value]) in re.captures_iter(&http_request[0]).map(|c| c.extract()) {
-            let note = value.parse::<u8>().unwrap() - if sometimes() { 12 } else { 0 };
-            let dur_millis = random_between(1000, 10000);
-            println!("Playing {} for {}ms", note, dur_millis);
-            let note_on = cmd_note_on_tx.clone();
-            note_on.send((0, note)).unwrap();
-            let status_line = "HTTP/1.1 200 OK";
-            let length = 0;
-            let response = format!("{status_line}\r\nContent-Type: application/octet-stream\r\nContent-Length: {length}\r\n\r\n");
-            stream.write_all(response.as_bytes()).unwrap();
-            let note_off = cmd_note_off_tx.clone();
-            thread::spawn(move || {
-                thread::sleep(Duration::from_millis(dur_millis));
-                note_off.send((0, note)).unwrap();
-            });
-        }
-        break;
-    }
-/*
-    let notes = [69, 71, 72, 74, 76, 79];
-    for i in 0..NUM_D110_PARTS {
-        let note = notes[i] - if sometimes() { 12 } else { 0 };
-        let channel: u8 = i.try_into().unwrap();
+    thread::spawn(move || {
+        let port = 9916;
+        let host = format!("0.0.0.0:{port}");
+        let listener = TcpListener::bind(host).unwrap();
+        println!("tcp listener started on port {}", port);
         
+        let mut part: u8 = 0;
+        let channels: u8 = NUM_D110_PARTS.try_into().unwrap();
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let buf_reader = BufReader::new(&mut stream);
+            let http_request: Vec<_> = buf_reader
+                .lines()
+                .map(|result| result.unwrap())
+                .take_while(|line| !line.is_empty())
+                .collect();
 
-        thread::spawn(move || {
-            thread::sleep(Duration::from_millis(random_between(200, 2000)));
-            note_on.send((channel, note)).unwrap();
-            thread::sleep(Duration::from_millis(random_between(1000, 10000)));
-            note_off.send((channel, note)).unwrap();
-        });
-    }
-*/
+            let re = Regex::new(r"^([A-Z]+) /[\?]?([a-z]+)=?([0-9]*)").unwrap();
+            for (_, [_, _, value]) in re.captures_iter(&http_request[0]).map(|c| c.extract()) {
+                let note = value.parse::<u8>().unwrap() - if sometimes() { 12 } else { 0 };
+                let dur_millis = random_between(1000, 10000);
+                println!("Playing {} for {}ms", note, dur_millis);
+                let note_on = cmd_note_on_tx.clone();
+                note_on.send((part, note)).unwrap();
+                let status_line = "HTTP/1.1 200 OK";
+                let length = 0;
+                let response = format!("{status_line}\r\nContent-Type: application/octet-stream\r\nContent-Length: {length}\r\n\r\n");
+                stream.write_all(response.as_bytes()).unwrap();
+                let note_off = cmd_note_off_tx.clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(dur_millis));
+                    note_off.send((part, note)).unwrap();
+                });
+            }
+            part = (part + 1) % channels;
+        }
+    });
+
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
 
     thread::spawn(move || {
