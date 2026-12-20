@@ -27,9 +27,11 @@ use std::{
     thread,
     time::Duration,
     sync::{Mutex, mpsc},
-    rc::Rc
+    rc::Rc,
+    net::TcpListener,
+    io::{BufReader, BufRead, Write}
 };
-
+use regex::Regex;
 
 
 struct FixedEquivalentMillisInterval {
@@ -49,7 +51,6 @@ impl StepInterval for FixedEquivalentMillisInterval {
         self.int as f32
     }
 }
-
 
 
 const NUM_D110_PARTS: usize = 6;
@@ -108,7 +109,6 @@ fn main() {
         Rc::new(PartSender { number: 5 }),
         Rc::new(PartSender { number: 6 })
     ];
-    let notes = [69, 71, 72, 74, 76, 79];
 
     for s in &senders {
         s.init(&mut d110_midi_out.lock().unwrap());
@@ -116,12 +116,46 @@ fn main() {
 
     let (cmd_note_on_tx, cmd_note_on_rx) = mpsc::channel();
     let (cmd_note_off_tx, cmd_note_off_rx) = mpsc::channel();
+    
+    let port = 9916;
+    let host = format!("0.0.0.0:{port}");
+    let listener = TcpListener::bind(host).unwrap();
+    println!("tcp listener started on port {}", port);
+    
+    for stream in listener.incoming() {
+        let mut stream = stream.unwrap();
+        let buf_reader = BufReader::new(&mut stream);
+        let http_request: Vec<_> = buf_reader
+            .lines()
+            .map(|result| result.unwrap())
+            .take_while(|line| !line.is_empty())
+            .collect();
 
+        let re = Regex::new(r"^([A-Z]+) /[\?]?([a-z]+)=?([0-9]*)").unwrap();
+        for (_, [_, _, value]) in re.captures_iter(&http_request[0]).map(|c| c.extract()) {
+            let note = value.parse::<u8>().unwrap() - if sometimes() { 12 } else { 0 };
+            let dur_millis = random_between(1000, 10000);
+            println!("Playing {} for {}ms", note, dur_millis);
+            let note_on = cmd_note_on_tx.clone();
+            note_on.send((0, note)).unwrap();
+            let status_line = "HTTP/1.1 200 OK";
+            let length = 0;
+            let response = format!("{status_line}\r\nContent-Type: application/octet-stream\r\nContent-Length: {length}\r\n\r\n");
+            stream.write_all(response.as_bytes()).unwrap();
+            let note_off = cmd_note_off_tx.clone();
+            thread::spawn(move || {
+                thread::sleep(Duration::from_millis(dur_millis));
+                note_off.send((0, note)).unwrap();
+            });
+        }
+        break;
+    }
+/*
+    let notes = [69, 71, 72, 74, 76, 79];
     for i in 0..NUM_D110_PARTS {
         let note = notes[i] - if sometimes() { 12 } else { 0 };
         let channel: u8 = i.try_into().unwrap();
-        let note_on = cmd_note_on_tx.clone();
-        let note_off = cmd_note_off_tx.clone();
+        
 
         thread::spawn(move || {
             thread::sleep(Duration::from_millis(random_between(200, 2000)));
@@ -130,7 +164,7 @@ fn main() {
             note_off.send((channel, note)).unwrap();
         });
     }
-
+*/
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
 
     thread::spawn(move || {
