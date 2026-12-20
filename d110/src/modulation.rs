@@ -4,8 +4,7 @@ use std::collections::HashMap;
 
 pub enum Updater<'a> {
     Const(i8),
-    Sweep(&'a str, i8, i8),
-    PairedInverseSweep()
+    Sweep(&'a str, i8, i8)
 }
 
 
@@ -102,16 +101,6 @@ impl PairedUpdater<'_> {
                     let new_val = PairedUpdater::next_val_from(&*self.interval, state_val.freq_hz, *min, *max);
                     *state_val = SweepState::updated_from(&state_val, new_val);
                     sys_ex.data(new_val);
-                },
-                Updater::PairedInverseSweep() => {
-                    let idx = prefix.unwrap().chars().last().unwrap().to_digit(10).unwrap() as u8;
-                    let inverse = (idx % 2) == 0;
-                    let v = self.sweep_state.get(&PairedUpdater::ALTERNATOR.to_string()).unwrap();
-                    if inverse {
-                        sys_ex.data(PairedUpdater::ALTERNATOR_MAX - v.val);
-                    } else {
-                        sys_ex.data(v.val);
-                    }
                 }
             }
         }
