@@ -137,7 +137,7 @@ fn main() {
             let re = Regex::new(r"^([A-Z]+) /[\?]?([a-z]+)=?([0-9]*)").unwrap();
             for (_, [_, _, value]) in re.captures_iter(&http_request[0]).map(|c| c.extract()) {
                 let note = value.parse::<u8>().unwrap() - if sometimes() { 12 } else { 0 };
-                let dur_millis = random_between(1000, 10000);
+                let dur_millis = random_between(1000, 8000);
                 println!("Playing {} for {}ms", note, dur_millis);
                 let note_on = cmd_note_on_tx.clone();
                 note_on.send((part, note)).unwrap();
