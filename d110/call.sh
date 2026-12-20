@@ -1,12 +1,14 @@
 #!/bin/bash
 
+root=${1:-66}
 mode=(2 1 2 2 1 2)
-root=57
 
 notes=($root)
 for n in $(seq 1 ${#mode[@]}); do
     notes+=($((${notes[n - 1]} + ${mode[i]})))
 done
+
+echo ${notes[*]}
 
 while true
 do
