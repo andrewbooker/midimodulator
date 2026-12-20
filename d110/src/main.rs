@@ -26,7 +26,8 @@ use crate::midi::{MidiMessage, MidiOut, MidiOutDevices};
 use std::{
     thread,
     time::Duration,
-    sync::{mpsc, mpsc::{Sender, Receiver}}
+    sync::{mpsc, mpsc::{Sender, Receiver}},
+    rc::Rc
 };
 
 
@@ -107,16 +108,17 @@ fn main() {
     let d110_init = init_d110();
     d110_midi_out.send_sys_ex(&d110_init.to_send());
 
-    let sender1 = PartSender { number: 1 };
-    let sender2 = PartSender { number: 2 };
-    let sender3 = PartSender { number: 3 };
-    let sender4 = PartSender { number: 4 };
-    let sender5 = PartSender { number: 5 };
-    let sender6 = PartSender { number: 6 };
-    let senders = [&sender1, &sender2, &sender3, &sender4, &sender5, &sender6];
+    let senders: [Rc<PartSender>; NUM_D110_PARTS ] = [
+        Rc::new(PartSender { number: 1 }),
+        Rc::new(PartSender { number: 2 }),
+        Rc::new(PartSender { number: 3 }),
+        Rc::new(PartSender { number: 4 }),
+        Rc::new(PartSender { number: 5 }),
+        Rc::new(PartSender { number: 6 })
+    ];
     let notes = [69, 71, 72, 74, 76, 79];
 
-    for s in senders {
+    for s in &senders {
         s.init(&mut d110_midi_out);
     }
 
