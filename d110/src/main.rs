@@ -67,7 +67,6 @@ impl PartSender {
         let tone: &mut D110SysEx = &mut set_up_tone(self.number);
         println!("intitialising part {}", self.number);
         d110_midi_out.send_sys_ex(&tone.to_send());
-        println!("D110 init sent");
 
         let count: u32 = 1;
         let interval = FixedEquivalentMillisInterval::new(1000 * count);
@@ -86,6 +85,10 @@ impl PartSender {
 
 fn random_between(min: u64, max: u64) -> u64 {
     min + (0.5 + ((max - min) as f32 * rand::random::<f32>())) as u64
+}
+
+fn sometimes() -> bool {
+    rand::random::<f32>() > 0.5
 }
 
 
@@ -115,15 +118,15 @@ fn main() {
     let (cmd_note_off_tx, cmd_note_off_rx) = mpsc::channel();
 
     for i in 0..NUM_D110_PARTS {
-        let note = notes[i];
+        let note = notes[i] - if sometimes() { 12 } else { 0 };
         let channel: u8 = i.try_into().unwrap();
         let note_on = cmd_note_on_tx.clone();
         let note_off = cmd_note_off_tx.clone();
 
         thread::spawn(move || {
-            thread::sleep(Duration::from_millis(random_between(200, 900)));
+            thread::sleep(Duration::from_millis(random_between(200, 2000)));
             note_on.send((channel, note)).unwrap();
-            thread::sleep(Duration::from_millis(random_between(1000, 4000)));
+            thread::sleep(Duration::from_millis(random_between(1000, 10000)));
             note_off.send((channel, note)).unwrap();
         });
     }
