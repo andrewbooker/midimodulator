@@ -211,6 +211,8 @@ fn main() {
                 println!("Sending {} off to {}", note, channel + 1);
                 let off = MidiMessage::note_off(channel, note);
                 d110_midi_out.lock().unwrap().send(&off);
+                let s = &senders[channel as usize];
+                s.modulate(&mut d110_midi_out.lock().unwrap(), &mut updaters[channel as usize]);
             },
             _ => {}
         }
