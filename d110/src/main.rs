@@ -26,7 +26,7 @@ use crate::midi::{MidiMessage, MidiOut, MidiOutDevices};
 use std::{
     thread,
     time::Duration,
-    sync::{mpsc},
+    sync::{Mutex, mpsc},
     rc::Rc
 };
 
@@ -83,13 +83,15 @@ impl PartSender {
     }
 
 
-    fn send(&self, d110_midi_out: &mut MidiOut, note: u8, dur_millis: u64) {
-        println!("Sending {} to {} for {}ms", note, self.number, dur_millis);
-        let channel = self.number - 1;
-        let on = MidiMessage::note_on(channel, note, 100);
+    fn on(&self, d110_midi_out: &mut MidiOut, note: u8) {
+        println!("Sending {} on to {}", note, self.number);
+        let on = MidiMessage::note_on(self.number - 1, note, 100);
         d110_midi_out.send(&on);
-        thread::sleep(Duration::from_millis(dur_millis));
-        let off = MidiMessage::note_off(channel, note);
+    }
+
+    fn off(&self, d110_midi_out: &mut MidiOut, note: u8) {
+        println!("Sending {} off to {}", note, self.number);
+        let off = MidiMessage::note_off(self.number - 1, note);
         d110_midi_out.send(&off);
     }
 }
@@ -104,9 +106,9 @@ fn main() {
     let d110_number = MidiOutDevices::index_of("USB MIDI").unwrap();
     println!("D110 port {}", d110_number);
     
-    let mut d110_midi_out = MidiOut::using_device(d110_number);
+    let d110_midi_out = Mutex::new(MidiOut::using_device(d110_number));
     let d110_init = init_d110();
-    d110_midi_out.send_sys_ex(&d110_init.to_send());
+    d110_midi_out.lock().unwrap().send_sys_ex(&d110_init.to_send());
 
     let senders: [Rc<PartSender>; NUM_D110_PARTS ] = [
         Rc::new(PartSender { number: 1 }),
@@ -119,11 +121,13 @@ fn main() {
     let notes = [69, 71, 72, 74, 76, 79];
 
     for s in &senders {
-        s.init(&mut d110_midi_out);
+        s.init(&mut d110_midi_out.lock().unwrap());
     }
 
     for i in 0..NUM_D110_PARTS {
-        senders[i].send(&mut d110_midi_out, notes[i], random_between(500, 4000));
+        senders[i].on(&mut d110_midi_out.lock().unwrap(), notes[i]);
+        thread::sleep(Duration::from_millis(random_between(500, 4000)));
+        senders[i].off(&mut d110_midi_out.lock().unwrap(), notes[i]);
     }
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
