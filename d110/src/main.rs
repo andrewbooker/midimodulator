@@ -26,7 +26,7 @@ use crate::midi::{MidiMessage, MidiOut, MidiOutDevices};
 use std::{
     thread,
     time::Duration,
-    sync::{mpsc, mpsc::{Sender, Receiver}},
+    sync::{mpsc},
     rc::Rc
 };
 
@@ -83,12 +83,12 @@ impl PartSender {
     }
 
 
-    fn send(&self, d110_midi_out: &mut MidiOut, note: u8, durMillis: u64) {
-        println!("Sending {} to {} for {}ms", note, self.number, durMillis);
+    fn send(&self, d110_midi_out: &mut MidiOut, note: u8, dur_millis: u64) {
+        println!("Sending {} to {} for {}ms", note, self.number, dur_millis);
         let channel = self.number - 1;
         let on = MidiMessage::note_on(channel, note, 100);
         d110_midi_out.send(&on);
-        thread::sleep(Duration::from_millis(durMillis));
+        thread::sleep(Duration::from_millis(dur_millis));
         let off = MidiMessage::note_off(channel, note);
         d110_midi_out.send(&off);
     }
