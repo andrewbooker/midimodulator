@@ -34,6 +34,16 @@ use std::{
 use regex::Regex;
 
 
+fn random_between(min: u64, max: u64) -> u64 {
+    min + (0.5 + ((max - min) as f32 * rand::random::<f32>())) as u64
+}
+
+
+fn sometimes() -> bool {
+    rand::random::<f32>() > 0.5
+}
+
+
 struct FixedEquivalentMillisInterval {
     int: u32
 }
@@ -65,7 +75,7 @@ impl PartSender {
     fn new(number: u8) -> PartSender {
         PartSender {
             number: number,
-            interval: FixedEquivalentMillisInterval::new(1000)
+            interval: FixedEquivalentMillisInterval::new(random_between(100, 1000).try_into().unwrap())
         }
     }
 
@@ -85,15 +95,6 @@ impl PartSender {
         updater.sweep_alternator();
         d110_midi_out.send_sys_ex(&tone.to_send());
     }
-}
-
-
-fn random_between(min: u64, max: u64) -> u64 {
-    min + (0.5 + ((max - min) as f32 * rand::random::<f32>())) as u64
-}
-
-fn sometimes() -> bool {
-    rand::random::<f32>() > 0.5
 }
 
 
