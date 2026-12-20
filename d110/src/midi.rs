@@ -61,6 +61,10 @@ impl MidiMessage {
         MidiMessage { status: 0x80 | channel, data1: note, data2: 0, data3: 0 }
     }
 
+    pub fn all_off(channel: u8) -> MidiMessage {
+        MidiMessage { status: 0xB0 | channel, data1: 0x7B, data2: 0, data3: 0 }
+    }
+
     pub fn as_u32(&self) -> u32 {
         (self.data3 as u32) << 24
             | (self.data2 as u32) << 16
@@ -124,5 +128,7 @@ impl Drop for MidiOut {
         println!("MidiOut closed");
     }
 }
+
+unsafe impl Send for MidiOut {}
 
 

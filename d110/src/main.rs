@@ -81,19 +81,6 @@ impl PartSender {
         updater.sweep_alternator();
         d110_midi_out.send_sys_ex(&tone.to_send());
     }
-
-
-    fn on(&self, d110_midi_out: &mut MidiOut, note: u8) {
-        println!("Sending {} on to {}", note, self.number);
-        let on = MidiMessage::note_on(self.number - 1, note, 100);
-        d110_midi_out.send(&on);
-    }
-
-    fn off(&self, d110_midi_out: &mut MidiOut, note: u8) {
-        println!("Sending {} off to {}", note, self.number);
-        let off = MidiMessage::note_off(self.number - 1, note);
-        d110_midi_out.send(&off);
-    }
 }
 
 
@@ -124,10 +111,21 @@ fn main() {
         s.init(&mut d110_midi_out.lock().unwrap());
     }
 
+    let (cmd_note_on_tx, cmd_note_on_rx) = mpsc::channel();
+    let (cmd_note_off_tx, cmd_note_off_rx) = mpsc::channel();
+
     for i in 0..NUM_D110_PARTS {
-        senders[i].on(&mut d110_midi_out.lock().unwrap(), notes[i]);
-        thread::sleep(Duration::from_millis(random_between(500, 4000)));
-        senders[i].off(&mut d110_midi_out.lock().unwrap(), notes[i]);
+        let note = notes[i];
+        let channel: u8 = i.try_into().unwrap();
+        let note_on = cmd_note_on_tx.clone();
+        let note_off = cmd_note_off_tx.clone();
+
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(random_between(200, 900)));
+            note_on.send((channel, note)).unwrap();
+            thread::sleep(Duration::from_millis(random_between(1000, 4000)));
+            note_off.send((channel, note)).unwrap();
+        });
     }
 
     let (cmd_stop_tx, cmd_stop_rx) = mpsc::channel();
@@ -149,7 +147,28 @@ fn main() {
         match cmd_stop_rx.try_recv() {
             Ok(_) => {
                 println!("Stopping...");
+                for i in 0..NUM_D110_PARTS {
+                    let channel: u8 = i.try_into().unwrap();
+                    let off = MidiMessage::all_off(channel);
+                    d110_midi_out.lock().unwrap().send(&off);
+                }
                 break;
+            },
+            _ => {}
+        }
+        match cmd_note_on_rx.try_recv() {
+            Ok((channel, note)) => {
+                println!("Sending {} on to {}", note, channel + 1);
+                let on = MidiMessage::note_on(channel, note, 100);
+                d110_midi_out.lock().unwrap().send(&on);
+            },
+            _ => {}
+        }
+        match cmd_note_off_rx.try_recv() {
+            Ok((channel, note)) => {
+                println!("Sending {} off to {}", note, channel + 1);
+                let off = MidiMessage::note_off(channel, note);
+                d110_midi_out.lock().unwrap().send(&off);
             },
             _ => {}
         }
