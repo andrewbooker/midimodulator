@@ -49,6 +49,10 @@ pub struct PairedUpdater<'a> {
     interval: &'a dyn StepInterval
 }
 
+fn random_between(min: u64, max: u64) -> u64 {
+    min + (0.5 + ((max - min) as f32 * rand::random::<f32>())) as u64
+}
+
 impl PairedUpdater<'_> {
     const ALTERNATOR: &'static str = "alternator";
     const ALTERNATOR_MAX: i8 = 99;
@@ -98,9 +102,11 @@ impl PairedUpdater<'_> {
                     let s = if prefix.is_none() { String::from(*key) } else { [prefix.unwrap(), *key].join("_") };
 
                     let state_val = self.sweep_state.entry(s).or_insert(SweepState::from(*max, PairedUpdater::random_frequency()));
-                    let new_val = PairedUpdater::next_val_from(&*self.interval, state_val.freq_hz, *min, *max);
-                    *state_val = SweepState::updated_from(&state_val, new_val);
-                    sys_ex.data(new_val);
+                    //let new_val = PairedUpdater::next_val_from(&*self.interval, state_val.freq_hz, *min, *max);
+                    //*state_val = SweepState::updated_from(&state_val, new_val);
+
+                    let new_val = random_between(*min as u64, *max as u64);
+                    sys_ex.data(new_val.try_into().unwrap());
                 }
             }
         }

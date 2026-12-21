@@ -160,25 +160,25 @@ pub const PARTIAL_SPEC: [Updater; 58] = [
     Updater::Const(1),  // allowPitchBend
     Updater::Const(0), // waveSource: use SelectOnZero
     Updater::Const(77), // pcmSource: use SelectOnZero
-    Updater::Sweep("wavePulseWidth", 20, 80), // 0-100
+    Updater::Sweep("wavePulseWidth", 10, 90), // 0-100
     Updater::Const(11), // wavePulseWidthVelocityMod: 0-14 -->
-    Updater::Sweep("pitchEnvelopeDepth", 1, 5), // 1-100
+    Updater::Sweep("pitchEnvelopeDepth", 1, 6), // 1-100
     Updater::Const(2), // pitchEnvelopeVelocityMod: 0-3
     Updater::Const(0), // pitchEnvelopeTimeKeyFollow: 0-4
-    Updater::Sweep("env_pitch_attackTime", 1, 49), //
-    Updater::Sweep("env_pitch_decayTime", 1, 49),  // make these times longer for massive pitch fun
-    Updater::Sweep("env_pitch_slopeTime", 5, 49),
-    Updater::Sweep("env_pitch_releaseTime", 5, 49),
-    Updater::Sweep("env_pitch_startLevel", 49, 51),
+    Updater::Sweep("env_pitch_attackTime", 10, 49), //
+    Updater::Sweep("env_pitch_decayTime", 10, 49),  // make these times longer for massive pitch fun
+    Updater::Sweep("env_pitch_slopeTime", 10, 49),
+    Updater::Sweep("env_pitch_releaseTime", 10, 49),
+    Updater::Sweep("env_pitch_startLevel", 30, 70),
     Updater::Sweep("env_pitch_attackLevel", 40, 60),
     Updater::Sweep("env_pitch_breakPoint", 49, 51), // decay level
-    Updater::Sweep("env_pitch_sustainLevel", 45, 55),
-    Updater::Sweep("env_pitch_releaseLevel", 45, 50),
-    Updater::Sweep("pitchLfoRate", 1, 70),
-    Updater::Sweep("pitchLfoDepth", 30, 70),
+    Updater::Const(50), // env_pitch_sustainLevel
+    Updater::Const(50), // env_pitch_releaseLevel
+    Updater::Sweep("pitchLfoRate", 1, 40),
+    Updater::Sweep("pitchLfoDepth", 4, 40),
     Updater::Const(50), // pitchLfoModSens: not swept.  mod wheel?
-    Updater::Sweep("envFilterFreq", 10, 95), // note no filtering on pcm sounds, only waveform.
-    Updater::Sweep("envFilterReso", 5, 30), // 0-30
+    Updater::Sweep("envFilterFreq", 5, 95), // note no filtering on pcm sounds, only waveform.
+    Updater::Sweep("envFilterReso", 5, 27), // 0-30
     Updater::Const(11), // envFilterFreqKeyFollow
     Updater::Const(0),  // envFilterBiasPoint
     Updater::Const(7),  // envFilterBiasLevel: 0-15, 7 = 0, 0 = -7, 15=7
@@ -186,30 +186,30 @@ pub const PARTIAL_SPEC: [Updater; 58] = [
     Updater::Const(50), // envFilterVelocityMod: 0-100 -> +/- 50
     Updater::Const(0), // envFilterDepthKeyFollow: 0-4
     Updater::Const(0), // envFilterTimeKeyFollow: 0-4
-    Updater::Sweep("env_filter_attackTime", 1, 99),
-    Updater::Sweep("env_filter_decayTime", 4, 99),
-    Updater::Sweep("env_filter_attack2Time", 1, 99),
-    Updater::Sweep("env_filter_slopeTime", 5, 99),
-    Updater::Sweep("env_filter_releaseTime", 5, 99),
+    Updater::Sweep("env_filter_attackTime", 40, 99),
+    Updater::Sweep("env_filter_decayTime", 40, 99),
+    Updater::Sweep("env_filter_attack2Time", 50, 99),
+    Updater::Sweep("env_filter_slopeTime", 60, 99),
+    Updater::Sweep("env_filter_releaseTime", 70, 99),
     Updater::Sweep("env_filter_attackLevel", 10, 90),
-    Updater::Sweep("env_filter_breakPoint", 43, 57), // decay level
-    Updater::Sweep("env_filter_attack2Level", 10, 90),
-    Updater::Sweep("env_filter_sustainLevel", 45, 55),
-    Updater::Const(100),  // vol
+    Updater::Sweep("env_filter_breakPoint", 40, 60), // decay level
+    Updater::Sweep("env_filter_attack2Level", 20, 80),
+    Updater::Sweep("env_filter_sustainLevel", 10, 90),
+    Updater::Const(99),  // vol
     Updater::Const(50), // amplEnvVelocityMod
     Updater::Const(0),  // amplEnvLowerBiasPoint
-    Updater::Const(12),  // amplEnvLowerBiasLevel
+    Updater::Const(0),  // amplEnvLowerBiasLevel
     Updater::Const(0), // amplEnvUpperBiasPoint
-    Updater::Const(12),  // amplEnvUpperBiasLevel
+    Updater::Const(0),  // amplEnvUpperBiasLevel
     Updater::Const(0),  // amplEnvTimeKeyFollow
-    Updater::Const(6),  // amplEnvAttackTimeKeyFollow
-    Updater::Sweep("env_amplitude_attackTime", 50, 99),
-    Updater::Sweep("env_amplitude_decayTime", 4, 99),
-    Updater::Sweep("env_amplitude_attack2Time", 40, 99),
-    Updater::Sweep("env_amplitude_slopeTime", 40, 99),
-    Updater::Sweep("env_amplitude_releaseTime", 50, 99), // env_amplitude_releaseTime: 5, 99),  // less extreme, and needs to depend on overall note length requirement
+    Updater::Const(0),  // amplEnvAttackTimeKeyFollow
+    Updater::Sweep("env_amplitude_attackTime", 70, 99),
+    Updater::Sweep("env_amplitude_decayTime", 40, 99),
+    Updater::Sweep("env_amplitude_attack2Time", 50, 99),
+    Updater::Sweep("env_amplitude_slopeTime", 60, 99),
+    Updater::Sweep("env_amplitude_releaseTime", 75, 99),
     Updater::Const(99), // env_amplitude_attackLevel: pair up 1+2, 3+4 and make the pairs change in complements. apexes are switchover points, the one at zero is reset.
-    Updater::Sweep("env_amplitude_breakPoint", 43, 57),
-    Updater::Sweep("env_amplitude_attack2Level", 50, 90),
-    Updater::Sweep("env_amplitude_sustainLevel", 45, 55)
+    Updater::Sweep("env_amplitude_breakPoint", 43, 99),
+    Updater::Sweep("env_amplitude_attack2Level", 70, 90),
+    Updater::Const(99) // env_amplitude_sustainLevel
 ];
