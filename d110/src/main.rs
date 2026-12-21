@@ -17,8 +17,7 @@ use crate::d110::{
 
 
 use crate::modulation::{
-    PairedUpdater,
-    StepInterval,
+    PairedUpdater
 };
 
 
@@ -44,38 +43,18 @@ fn sometimes() -> bool {
 }
 
 
-struct FixedEquivalentMillisInterval {
-    int: u32
-}
-
-impl FixedEquivalentMillisInterval {
-    fn new(int: u32) -> FixedEquivalentMillisInterval {
-        FixedEquivalentMillisInterval {
-            int
-        }
-    }
-}
-
-impl StepInterval for FixedEquivalentMillisInterval {
-    fn interval(&self) -> f32 {
-        self.int as f32
-    }
-}
-
 
 const NUM_D110_PARTS: usize = 6;
 
 
 struct PartSender {
-    number: u8,
-    pub interval: FixedEquivalentMillisInterval
+    number: u8
 }
 
 impl PartSender {
     fn new(number: u8) -> PartSender {
         PartSender {
-            number: number,
-            interval: FixedEquivalentMillisInterval::new(random_between(100, 1000).try_into().unwrap())
+            number: number
         }
     }
 
@@ -86,13 +65,9 @@ impl PartSender {
 
     fn modulate(&self, d110_midi_out: &mut MidiOut, updater: &mut PairedUpdater) {
         let tone: &mut D110SysEx = &mut set_up_tone(self.number);
-
-        let prefixes = ["A_1", "B_3", "C_2", "D_4"];
-        for p in prefixes {
-            updater.update(tone, &PARTIAL_SPEC, Some(&*format!("tone{}_partial{}", self.number - 1, p)));
+        for _ in 1..4 {
+            updater.update(tone, &PARTIAL_SPEC);
         }
-
-        updater.sweep_alternator();
         d110_midi_out.send_sys_ex(&tone.to_send());
     }
 }
@@ -116,12 +91,12 @@ fn main() {
     ];
 
     let mut updaters: [PairedUpdater; NUM_D110_PARTS] = [
-        PairedUpdater::new(&senders[0].interval),
-        PairedUpdater::new(&senders[1].interval),
-        PairedUpdater::new(&senders[2].interval),
-        PairedUpdater::new(&senders[3].interval),
-        PairedUpdater::new(&senders[4].interval),
-        PairedUpdater::new(&senders[5].interval)
+        PairedUpdater {},
+        PairedUpdater {},
+        PairedUpdater {},
+        PairedUpdater {},
+        PairedUpdater {},
+        PairedUpdater {}
     ];
 
     for i in 0..NUM_D110_PARTS {
