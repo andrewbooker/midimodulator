@@ -150,7 +150,7 @@ pub fn set_up_tone(number: u8) -> D110SysEx {
     sys_ex
 }
 
-// typedef enum t_partialConfig { ss = 0, ss_r, ps, ps_r, sp_r, pp, pp_r, s_s, p_p, ss_r_noDry, ps_r_noDry, sp_r_noDry, pp_r_noDry };
+// typedef enum t_partialConfig { ss=0, ss_r=1, ps, ps_r, sp_r, pp, pp_r, s_s=7, p_p, ss_r_noDry=9, ps_r_noDry, sp_r_noDry, pp_r_noDry };
 
 
 pub const PARTIAL_SPEC: [Updater; 58] = [
@@ -162,7 +162,7 @@ pub const PARTIAL_SPEC: [Updater; 58] = [
     Updater::Const(77), // pcmSource: use SelectOnZero
     Updater::Sweep("wavePulseWidth", 10, 90), // 0-100
     Updater::Const(11), // wavePulseWidthVelocityMod: 0-14 -->
-    Updater::Sweep("pitchEnvelopeDepth", 1, 6), // 1-100
+    Updater::Sweep("pitchEnvelopeDepth", 1, 5), // 1-100
     Updater::Const(2), // pitchEnvelopeVelocityMod: 0-3
     Updater::Const(0), // pitchEnvelopeTimeKeyFollow: 0-4
     Updater::Sweep("env_pitch_attackTime", 10, 49), //
