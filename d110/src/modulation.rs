@@ -35,7 +35,6 @@ impl PairedUpdater {
                         let coeff: f32 = params[*key].as_f32().unwrap();
                         let new_val: f32 = ((*min as f32) * (1.0 - coeff)) + (coeff * (*max as f32));
                         sys_ex.data((new_val + 0.5) as i8);
-                        println!("setting {} to {} using coeff {} in range {} to {}", key, new_val, coeff, min, max);
                     } else {
                         let new_val = random_between(min, max);
                         sys_ex.data(new_val);
