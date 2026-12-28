@@ -5,14 +5,14 @@ then
     sudo apt install -y pkg-config
     sudo apt install -y rustc
     sudo apt install -y cargo
+    sudo apt install -y libsensors5
 fi
 echo 'compiling server'
 cargo build
-exit
 
 tmuxCmds=("tmux")
 tmuxCmds+=("new-session \"bash\"\;")
-tmuxCmds+=("split-window -h \"htop\"\;")
+tmuxCmds+=("split-window -h -l '60%' \"htop\"\;")
 tmuxCmds+=("select-pane -t 1 \; split-window -v -l '82%' \"bash\"\;")
 
 player="./call.sh"
