@@ -182,7 +182,7 @@ pub const PARTIAL_SPEC: [Updater; 58] = [
     Updater::Const(11), // envFilterFreqKeyFollow
     Updater::Const(0),  // envFilterBiasPoint
     Updater::Const(7),  // envFilterBiasLevel: 0-15, 7 = 0, 0 = -7, 15=7
-    Updater::Sweep("envFilterDepth", 30, 100),
+    Updater::Sweep("envFilterDepth", 5, 100),
     Updater::Const(50), // envFilterVelocityMod: 0-100 -> +/- 50
     Updater::Const(0), // envFilterDepthKeyFollow: 0-4
     Updater::Const(0), // envFilterTimeKeyFollow: 0-4
