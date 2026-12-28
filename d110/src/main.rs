@@ -193,5 +193,6 @@ fn main() {
             },
             _ => {}
         }
+        thread::sleep(Duration::from_millis(50));
     }
 }
