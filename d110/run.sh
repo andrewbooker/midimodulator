@@ -1,5 +1,14 @@
 #!/bin/bash
 set -e
+if [ -z "$(which cargo)" ]
+then
+    sudo apt install -y pkg-config
+    sudo apt install -y rustc
+    sudo apt install -y cargo
+fi
+echo 'compiling server'
+cargo build
+exit
 
 tmuxCmds=("tmux")
 tmuxCmds+=("new-session \"bash\"\;")

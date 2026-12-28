@@ -34,7 +34,7 @@ pub enum PmError {
 
 #[allow(dead_code)]
 #[link(name = "portmidi")]
-extern "C" {
+unsafe extern "C" {
     pub fn Pm_Initialize() -> c_int;
     pub fn Pm_Terminate() -> c_int;
     pub fn Pm_CountDevices() -> c_int;
